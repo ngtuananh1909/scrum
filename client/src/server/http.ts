@@ -64,6 +64,14 @@ export function errorResponse(error: unknown): Response {
       ...(error.currentPhaseVersion === undefined ? {} : { currentPhaseVersion: error.currentPhaseVersion }),
     }, { status: error.status, headers: JSON_HEADERS });
   }
+  const detail = error instanceof Error
+    ? {
+        name: error.name,
+        code: 'code' in error ? String((error as { code?: unknown }).code ?? '') : undefined,
+        message: error.message.replace(/postgres(?:ql)?:\/\/\S+/gi, '[REDACTED_DB_URL]'),
+      }
+    : { message: String(error) };
+  console.error('Unhandled API error:', detail);
   return Response.json({ code: 'INTERNAL_ERROR', error: 'Unexpected server error' }, { status: 500, headers: JSON_HEADERS });
 }
 
