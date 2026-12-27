@@ -185,4 +185,45 @@ describe('GamePage team selection', () => {
     expect(screen.getByText('Scrum Master')).toBeTruthy();
     expect(screen.getByText('Người trễ task')).toBeTruthy();
   });
+
+  it('wires onRematchOptIn to store.setReady in ended phase', async () => {
+    const user = userEvent.setup();
+    const setReady = vi.fn().mockResolvedValue(undefined);
+    const ended = {
+      ...selectionState(),
+      phase: 'ended' as const,
+      phaseVersion: 5,
+      phaseDeadlineAt: null,
+      teamSelectionDeadlineAt: null,
+      winner: 'good' as const,
+      endReason: 'assassinationDeadline' as const,
+      goodWins: 3,
+      rematch: { proposedBy: 'p1', readyPlayerIds: ['p1'] },
+    };
+    useGameStore.setState({
+      publicState: ended,
+      phase: 'ended',
+      playerId: 'p2',
+      playerName: 'Bình',
+      isHost: false,
+      isSpectator: false,
+      rematch: { proposedBy: 'p1', readyPlayerIds: ['p1'] },
+      endReveal: {
+        ...ended,
+        revealedRoles: [
+          { playerId: 'p1', role: 'Scrum Master' },
+          { playerId: 'p2', role: 'Developer' },
+          { playerId: 'p3', role: 'Developer' },
+          { playerId: 'p4', role: 'Người trễ task' },
+          { playerId: 'p5', role: 'Developer' },
+        ],
+      },
+      setReady,
+    });
+
+    render(<GamePage />);
+
+    await user.click(screen.getByRole('button', { name: 'Tham gia ván mới' }));
+    expect(setReady).toHaveBeenCalledWith(true);
+  });
 });

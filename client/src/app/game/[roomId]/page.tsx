@@ -690,12 +690,24 @@ export default function GamePage() {
           {endRevealError && <div className="rounded-xl border border-error/30 bg-error/5 p-3 text-sm text-error" role="alert">{endRevealError} <button type="button" className="ml-2 underline" onClick={() => void retryEndReveal()}>Thử lại</button></div>}
           <LobbyRoomPanel
             roomId={roomId}
-            players={players.map((player) => ({ id: player.id, name: player.name, ready: true, presence: 'online' as const, isHost: Boolean(player.id === playerId && isHost), isSpectator: false }))}
+            players={players.map((player) => ({
+              id: player.id,
+              name: player.name,
+              ready: Boolean(store.rematch?.readyPlayerIds.includes(player.id)),
+              presence: 'presence' in player && (player.presence === 'online' || player.presence === 'away')
+                ? player.presence
+                : ('online' as const),
+              isHost: publicState.hostPlayerId ? player.id === publicState.hostPlayerId : Boolean(player.id === playerId && isHost),
+              isSpectator: 'isSpectator' in player && typeof player.isSpectator === 'boolean'
+                ? player.isSpectator
+                : (player.id === playerId ? isSpectator : false),
+            }))}
             currentPlayerId={playerId || ''}
             isHost={isHost}
             phase="ended"
             rematch={store.rematch ?? { proposedBy: null, readyPlayerIds: [] }}
             onProposeRematch={store.proposeRematch}
+            onRematchOptIn={store.setReady}
             onStartRematch={store.startRematch}
           />
         </div>

@@ -166,12 +166,12 @@ describe('transition', () => {
     if (!result.ok) return;
     expect(result.state.phase).toBe('teamVoteReveal');
     expect(result.state.teamVoteOutcome).toEqual({ approveWeight: 3, rejectWeight: 3, accepted: false });
-    expect(result.state.phaseDeadlineAt).toBe(3_001);
+    expect(result.state.phaseDeadlineAt).toBe(6_001);
 
     const tooEarly = transition(
       result.state,
       { commandId: crypto.randomUUID(), actorId: null, expectedPhaseVersion: result.state.phaseVersion, type: 'expirePhase' },
-      { now: 3_000 },
+      { now: 6_000 },
     );
     expect(tooEarly.ok).toBe(false);
     if (!tooEarly.ok) expect(tooEarly.rejection.code).toBe('NOT_EXPIRED');
@@ -179,7 +179,7 @@ describe('transition', () => {
     const afterReveal = transition(
       result.state,
       { commandId: crypto.randomUUID(), actorId: null, expectedPhaseVersion: result.state.phaseVersion, type: 'expirePhase' },
-      { now: 3_001 },
+      { now: 6_001 },
     );
     expect(afterReveal.ok).toBe(true);
     if (afterReveal.ok) expect(afterReveal.state.phase).toBe('planningDiscussion');
